@@ -2,10 +2,7 @@ name: hugo-migration
 
 on:
   push:
-    branches: [hugo]
-    paths:
-      - 'hugo/**'
-      - '.github/workflows/hugo-migration.yml'
+    branches: [hugo, temp/ci-measure-8299]
   pull_request:
     branches: [hugo]
     paths:
@@ -130,7 +127,7 @@ jobs:
           retention-days: 7
 
   gatsby-baseline:
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch' || github.ref_name == 'temp/ci-measure-8299'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     defaults:
