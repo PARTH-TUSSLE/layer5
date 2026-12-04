@@ -13,27 +13,31 @@ on:
       - '.github/workflows/hugo-migration.yml'
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 concurrency:
   group: "hugo-migration-${{ github.ref }}"
   cancel-in-progress: true
 
 defaults:
   run:
+    shell: bash
     working-directory: hugo
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10        # the Gatsby job needed far more; this is a tripwire for regressions
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version: 22     # only for migration tooling + Pagefind; not used to build the site
 
-      # Hugo version pin: 0.162.1 (verified locally and on Linux in WSL)
-      - uses: peaceiris/actions-hugo@v3
+      # Hugo version pin: 0.162.1 (verified locally and on Linux CI)
+      - uses: peaceiris/actions-hugo@2752ce1d29631191ea3f27c23495fa06139a5b78 # v3.2.1
         with:
           hugo-version: "0.162.1"
           extended: true
@@ -43,6 +47,7 @@ jobs:
 
       - name: Verify CONVERTER_REPORT is fresh
         run: |
+          set -o pipefail
           node scripts/generate-converter-report.mjs
           git diff --exit-code docs/CONVERTER_REPORT.md
 
@@ -56,34 +61,55 @@ jobs:
         run: npx -y pagefind --site public
 
       - name: Link check (internal)
-        uses: lycheeverse/lychee-action@v2
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:
           args: --offline --no-progress --root-dir "${{ github.workspace }}/hugo/public" 'hugo/public/**/*.html'
           fail: true
 
-      - name: Benchmark (1,210 synthetic pages)
-        run: ./scripts/bench.sh
+      - name: Ensure GNU time is installed
+        run: |
+          if [ ! -x /usr/bin/time ]; then
+            sudo apt-get update
+            sudo apt-get install -y time
+          fi
 
-      - uses: actions/upload-artifact@v4
+      - name: Benchmark (1,210 synthetic pages)
+        run: |
+          set -o pipefail
+          make bench
+          node scripts/measure-build.mjs check-bench \
+            --in .bench/result.json \
+            --out .bench/synthetic-measure.json \
+            --require-gnu-time \
+            --commit "$GITHUB_SHA" \
+            --runner "ubuntu-24.04"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: site
           path: hugo/public
+          retention-days: 7
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: measure-synthetic
+          path: hugo/.bench/synthetic-measure.json
           retention-days: 7
 
   # Every live Gatsby URL must still work on Hugo (#8300).
   # Collections in hugo/scripts/verify-urls.allow only report. Remove one there to make it a gate.
   verify-urls:
     needs: build
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version: 22
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: site
           path: hugo/public
@@ -94,7 +120,7 @@ jobs:
       - name: Verify URLs (MISSING per collection)
         run: make check-urls
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: url-report
@@ -102,3 +128,212 @@ jobs:
             hugo/.bench/url-inventory.json
             hugo/.bench/verify-urls.json
           retention-days: 7
+
+  gatsby-baseline:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+        working-directory: .
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: master
+
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22
+
+      - name: Ensure GNU time is installed
+        run: |
+          if [ ! -x /usr/bin/time ]; then
+            sudo apt-get update
+            sudo apt-get install -y time
+          fi
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build Gatsby site (measured)
+        run: |
+          set -o pipefail
+          /usr/bin/time -v -o gatsby-time.txt npm run build
+
+      - name: Checkout measurement helper
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          path: _measure
+          sparse-checkout: hugo/scripts
+          sparse-checkout-cone-mode: false
+
+      - name: Record Gatsby measurements
+        run: |
+          set -o pipefail
+          GATSBY_SHA="$(git rev-parse HEAD)"
+          node _measure/hugo/scripts/measure-build.mjs collect \
+            --time-file gatsby-time.txt \
+            --public-dir public \
+            --exit-code 0 \
+            --label "Gatsby (master)" \
+            --commit "$GATSBY_SHA" \
+            --runner "ubuntu-24.04" \
+            --scope "full site (master)" \
+            --memory-note "largest single process; Gatsby uses workers" \
+            --out gatsby-measure.json
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: measure-gatsby
+          path: gatsby-measure.json
+          retention-days: 7
+
+  hugo-real-content:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22
+
+      - uses: peaceiris/actions-hugo@2752ce1d29631191ea3f27c23495fa06139a5b78 # v3.2.1
+        with:
+          hugo-version: "0.162.1"
+          extended: true
+
+      - name: Cache Hugo resources (_gen)
+        id: cache-resources
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: hugo/resources/_gen
+          key: hugo-resources-${{ runner.os }}-0.162.1-${{ hashFiles('hugo/assets/**/*.png', 'hugo/assets/**/*.jpg', 'hugo/assets/**/*.jpeg', 'hugo/assets/**/*.webp', 'hugo/assets/**/*.gif', 'hugo/assets/**/*.svg', 'hugo/content/**/*.png', 'hugo/content/**/*.jpg', 'hugo/content/**/*.jpeg', 'hugo/content/**/*.webp', 'hugo/content/**/*.gif', 'hugo/content/**/*.svg', 'src/collections/**/*.png', 'src/collections/**/*.jpg', 'src/collections/**/*.jpeg', 'src/collections/**/*.webp', 'src/collections/**/*.gif', 'src/collections/**/*.svg', 'src/collections/**/*.avif', 'src/collections/**/*.jp2', 'src/assets/**/*.png', 'src/assets/**/*.jpg', 'src/assets/**/*.jpeg', 'src/assets/**/*.webp', 'src/assets/**/*.gif', 'src/assets/**/*.svg', 'hugo/layouts/partials/responsive-image.html', 'hugo/layouts/partials/seo.html') }}
+
+      - name: Ensure GNU time and image transcoder are installed
+        run: |
+          NEED_APT=0
+          if [ ! -x /usr/bin/time ]; then
+            NEED_APT=1
+          fi
+          if ! command -v magick >/dev/null && ! command -v convert >/dev/null && ! python3 -c "import PIL" 2>/dev/null; then
+            NEED_APT=1
+          fi
+          if [ "$NEED_APT" -eq 1 ]; then
+            sudo apt-get update
+            sudo apt-get install -y time imagemagick
+          fi
+
+      - name: Convert real collections into temporary copy (excl. sistent)
+        run: |
+          set -o pipefail
+          rm -rf .bench/real-content
+          cp -r content .bench/real-content
+          rm -rf .bench/real-content/blog/*/ .bench/real-content/events/*.md .bench/real-content/integrations/*.md .bench/real-content/members/*.md .bench/real-content/news/*.md
+          cp content/events/_index.md .bench/real-content/events/_index.md
+          cp content/integrations/_index.md .bench/real-content/integrations/_index.md
+          cp content/members/_index.md .bench/real-content/members/_index.md
+          cp content/news/_index.md .bench/real-content/news/_index.md
+          node scripts/migrate-mdx.mjs --src ../src/collections --dest .bench/real-content --exclude sistent
+
+      - name: Measure Hugo real-content build (cold then warm)
+        run: |
+          set -o pipefail
+          MD_COUNT=$(find .bench/real-content -type f -name '*.md' | wc -l | tr -d ' ')
+          echo "Converted markdown files (excluding sistent): $MD_COUNT"
+
+          rm -rf .bench/real-public-cold .bench/cold-resources
+          if [ "${{ steps.cache-resources.outputs.cache-hit }}" = "true" ]; then
+            HUGO_RESOURCEDIR="$PWD/.bench/cold-resources" /usr/bin/time -v -o .bench/hugo-cold-time.txt \
+              hugo --contentDir .bench/real-content --destination .bench/real-public-cold --minify --gc
+          else
+            rm -rf resources/_gen
+            /usr/bin/time -v -o .bench/hugo-cold-time.txt \
+              hugo --contentDir .bench/real-content --destination .bench/real-public-cold --minify --gc
+          fi
+
+          rm -rf .bench/real-public-warm
+          /usr/bin/time -v -o .bench/hugo-warm-time.txt \
+            hugo --contentDir .bench/real-content --destination .bench/real-public-warm --minify --gc
+
+          SCOPE="converted real content (excl. sistent; ${MD_COUNT} .md files)"
+          node scripts/measure-build.mjs collect \
+            --time-file .bench/hugo-cold-time.txt \
+            --public-dir .bench/real-public-cold \
+            --exit-code 0 \
+            --label "Hugo (real, cold)" \
+            --commit "$GITHUB_SHA" \
+            --runner "ubuntu-24.04" \
+            --scope "$SCOPE" \
+            --out .bench/hugo-cold-measure.json
+
+          node scripts/measure-build.mjs collect \
+            --time-file .bench/hugo-warm-time.txt \
+            --public-dir .bench/real-public-warm \
+            --exit-code 0 \
+            --label "Hugo (real, warm)" \
+            --commit "$GITHUB_SHA" \
+            --runner "ubuntu-24.04" \
+            --scope "$SCOPE" \
+            --out .bench/hugo-warm-measure.json
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: measure-hugo-real
+          path: |
+            hugo/.bench/hugo-cold-measure.json
+            hugo/.bench/hugo-warm-measure.json
+          retention-days: 7
+
+  summary:
+    if: always()
+    needs: [build, gatsby-baseline, hugo-real-content]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: hugo/scripts
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 22
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: needs.gatsby-baseline.result == 'success'
+        with:
+          name: measure-gatsby
+          path: hugo/.bench/summary
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: needs.hugo-real-content.result == 'success'
+        with:
+          name: measure-hugo-real
+          path: hugo/.bench/summary
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: needs.build.result == 'success'
+        with:
+          name: measure-synthetic
+          path: hugo/.bench/summary
+
+      - name: Write measurement summary
+        run: |
+          node scripts/measure-build.mjs summary \
+            --gatsby .bench/summary/gatsby-measure.json \
+            --hugo-cold .bench/summary/hugo-cold-measure.json \
+            --hugo-warm .bench/summary/hugo-warm-measure.json \
+            --synthetic .bench/summary/synthetic-measure.json \
+            --append-summary
+
+      - name: Fail if any executed measurement job failed
+        if: |
+          (needs.build.result != 'success') ||
+          (needs.hugo-real-content.result != 'success') ||
+          (needs.gatsby-baseline.result != 'success' && needs.gatsby-baseline.result != 'skipped')
+        run: |
+          echo "Upstream job results: build=${{ needs.build.result }}, hugo-real-content=${{ needs.hugo-real-content.result }}, gatsby-baseline=${{ needs.gatsby-baseline.result }}"
+          exit 1

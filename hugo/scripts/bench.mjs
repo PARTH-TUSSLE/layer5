@@ -1,5 +1,5 @@
 import { spawnSync, execSync } from 'node:child_process';
-import { rmSync, readdirSync, writeFileSync, appendFileSync, existsSync } from 'node:fs';
+import { rmSync, readdirSync, writeFileSync, appendFileSync, existsSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -81,15 +81,31 @@ export function countIndexHtml(dir) {
   return count;
 }
 
+export function dirSizeBytes(dir) {
+  let total = 0;
+  if (!existsSync(dir)) return 0;
+  const entries = readdirSync(dir, { withFileTypes: true });
+  for (const entry of entries) {
+    const fullPath = join(dir, entry.name);
+    if (entry.isDirectory()) {
+      total += dirSizeBytes(fullPath);
+    } else {
+      total += statSync(fullPath).size;
+    }
+  }
+  return total;
+}
+
 export function runBenchmark() {
   const pagesIn = process.env.PAGES || '1210';
 
   // 1. Generate synthetic content
   execSync(`node scripts/generate-synthetic-content.mjs --pages ${pagesIn} --out .bench/content`, { stdio: 'inherit' });
 
-  // 2. Clean
+  // 2. Clean only bench outputs; keep hugo/resources/_gen untouched so caches are never wiped
   rmSync('.bench/public', { recursive: true, force: true });
-  rmSync('resources/_gen', { recursive: true, force: true });
+  rmSync('.bench/resources', { recursive: true, force: true });
+  const benchEnv = { ...process.env, HUGO_RESOURCEDIR: resolve('.bench/resources') };
 
   // 3. Detect method and run
   const method = detectMethod();
@@ -104,7 +120,7 @@ export function runBenchmark() {
       '--destination', '.bench/public',
       '--minify',
       '--logLevel', 'warn'
-    ], { encoding: 'utf-8' });
+    ], { encoding: 'utf-8', env: benchEnv });
 
     if (res.error) {
       console.error(res.error);
@@ -125,7 +141,7 @@ export function runBenchmark() {
       '--destination', '.bench/public',
       '--minify',
       '--logLevel', 'warn'
-    ], { encoding: 'utf-8' });
+    ], { encoding: 'utf-8', env: benchEnv });
 
     if (res.error) {
       console.error(res.error);
@@ -147,7 +163,7 @@ export function runBenchmark() {
       '--minify',
       '--logLevel', 'warn',
       '--printMemoryUsage'
-    ], { encoding: 'utf-8' });
+    ], { encoding: 'utf-8', env: benchEnv });
 
     const elapsedMs = performance.now() - t0;
     build_seconds = Number((elapsedMs / 1000).toFixed(2));
@@ -164,11 +180,15 @@ export function runBenchmark() {
   }
 
   const htmlPages = countIndexHtml('.bench/public');
+  const sizeBytes = dirSizeBytes('.bench/public');
+  const sizeMb = Number((sizeBytes / (1024 * 1024)).toFixed(2));
   const hugoVer = execSync('hugo version', { encoding: 'utf-8' }).trim().split(' ').slice(0, 2).join(' ');
 
   const result = {
     pages_in: Number(pagesIn),
     html_out: htmlPages,
+    size_bytes: sizeBytes,
+    size_mb: sizeMb,
     build_seconds: build_seconds,
     memory_mb: memory_mb,
     memory_method: method,
