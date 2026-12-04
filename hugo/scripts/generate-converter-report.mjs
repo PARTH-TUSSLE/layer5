@@ -222,7 +222,7 @@ export function generateReport(options = {}) {
     ContentForm: ['#8455 (P3-04)', 'Event speaker registration form island'],
     CommonForm: ['#8455 (P3-04)', 'Event signup form island'],
     BadgeRow: ['#8456 (P3-07)', 'Handbook recognition badge row component'],
-    HandbookFaqAccordion: ['#8456 (P3-07)', 'FAQ accordion rendering `site.Data.handbook.faq`'],
+    HandbookFaqAccordion: ['#8456 (P3-07)', 'FAQ accordion rendering `hugo.Data.handbook.faq`'],
     React_Fragment: ['#8456 (P3-07)', 'React wrapper in repository overview maintainer loop'],
     Table: ['#8456 (P3-07)', 'HTML table wrapper in handbook'],
     FAQ: ['#8454 (P3-02)', 'Resources FAQ accordion component'],

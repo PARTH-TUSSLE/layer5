@@ -18,7 +18,7 @@
   <nav id="handbook-nav" class="docs__nav" aria-label="Handbook" data-pagefind-ignore>
     <button class="btn-icon docs__close" type="button">Close menu</button>
     <p class="docs__label"><a href="{{ $base }}">{{ .CurrentSection.Title }}</a></p>
-    {{ partial "handbook-sidebar.html" (dict "nodes" site.Data.handbook.tree "current" . "base" $base) }}
+    {{ partial "handbook-sidebar.html" (dict "nodes" hugo.Data.handbook.tree "current" . "base" $base) }}
   </nav>
 
   <article class="docs__body">

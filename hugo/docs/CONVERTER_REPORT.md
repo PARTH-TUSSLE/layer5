@@ -44,7 +44,7 @@ Each file lists one primary owner; a file only becomes warning-free when all of 
 |---|---|---|---|
 | `<BadgeRow>` | 3 | #8456 (P3-07) | Handbook recognition badge row component |
 | `<React.Fragment>` | 2 | #8456 (P3-07) | React wrapper in repository overview maintainer loop |
-| `<HandbookFaqAccordion>` | 1 | #8456 (P3-07) | FAQ accordion rendering `site.Data.handbook.faq` |
+| `<HandbookFaqAccordion>` | 1 | #8456 (P3-07) | FAQ accordion rendering `hugo.Data.handbook.faq` |
 
 ## 5. Warnings Inventory by File
 

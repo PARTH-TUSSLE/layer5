@@ -4,7 +4,7 @@
   <h1>{{ .Title }}</h1>
   {{ with .Content }}<div class="prose">{{ . }}</div>{{ end }}
   <div class="grid grid--3">
-    {{ range site.Data.handbook.tree }}
+    {{ range hugo.Data.handbook.tree }}
     <a class="card card--link" href="{{ printf "%s%s/" $.RelPermalink .id }}">
       <div class="card__body">
         <h2 class="card__title">{{ .title }}</h2>
