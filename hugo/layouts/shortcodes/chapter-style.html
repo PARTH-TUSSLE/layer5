@@ -1,3 +1,0 @@
-{{- /* {{< chapter-style >}}chapter body{{< /chapter-style >}} — <ChapterStyle> wrapper of learning-path chapters.
-  .Page.RenderString (not markdownify) so render hooks see the chapter page, e.g. relative links to sibling chapters. */ -}}
-<div class="chapter-style">{{ .Inner | .Page.RenderString (dict "display" "block") }}</div>

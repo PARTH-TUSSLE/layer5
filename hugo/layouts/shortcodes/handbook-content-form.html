@@ -1,8 +1,0 @@
-{{- /* {{< handbook-content-form >}}: Writing Program proposal form (Gatsby src/collections/handbook/writing-program/
-     content-form.js). Fields: data/forms/content.yaml; posted by the form island. Styles: assets/css/sections/handbook.css
-     (.hb-content-form). {{< content-form >}} is the same form. */ -}}
-{{- $done := `<h3>Thank you for your interest in the Layer5 Writing Program!</h3>
-      <p>You will soon receive detailed guidance from our content team. We'll get back to you as soon as we can.</p>
-      <p>In the meantime, please visit our <a href="https://discuss.meshery.io">community forum</a> or join us in our <a href="https://slack.layer5.io">community Slack</a>.</p>
-      <p class="thank-you-box__team">- Team Layer5</p>` -}}
-{{- partial "form.html" (dict "page" .Page "form" "content" "prefix" (printf "content-form-%d" .Ordinal) "done" $done) -}}

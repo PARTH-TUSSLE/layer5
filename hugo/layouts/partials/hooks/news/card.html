@@ -1,2 +1,0 @@
-{{- $attrs := printf `data-item data-title=%q data-category=%q` (lower .Title) (string (.Params.category | default "")) -}}
-{{ partial "sections/resources/card.html" (dict "page" . "date" "long" "attrs" $attrs) }}
