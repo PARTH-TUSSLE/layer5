@@ -1,0 +1,4 @@
+{{- /* Lead form (Gatsby: components/CommonForm, form "docker-extension"), the same form as the common-form shortcode.
+       Fields: data/forms/docker-extension.yaml; posted by the form island. Context: data/products/docker-extension-meshery.yaml form. */ -}}
+{{- $done := printf "<h2>%s</h2>\n<p>%s</p>\n%s" (htmlEscape .submit_title) (htmlEscape .submit_body) (partial "marketing-thanks.html" .) -}}
+{{- partial "form.html" (dict "page" site.Home "form" .form "prefix" "docker-ext-form" "class" "docker-ext__form" "title" .title "done" $done) -}}

@@ -1,0 +1,5 @@
+{{- /* /events/feed.xml (content/events/feed.md): gatsby-plugin-feed "FEED 5: Events" (gatsby-config.js), the 20 newest
+     events by date. Items: partials/rss/item.html. */ -}}
+{{- partial "rss/channel-open.html" (dict "title" "Layer5 Events" "self" "/events/feed.xml") -}}
+{{- range first 20 (where site.RegularPages "Section" "events").ByDate.Reverse }}{{ partial "rss/item.html" (dict "page" . "meshery" false) }}{{ end -}}
+</channel></rss>

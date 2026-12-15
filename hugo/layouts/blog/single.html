@@ -1,0 +1,34 @@
+{{- /* Blog post — src/templates/blog-single.js + src/sections/Blog/Blog-single: About the Author (members only),
+     PageHeader (theme-aware hero, title, subtitle, Category/By/On), the post, sign-off, share links, tags, CTA_Bottom
+     and Related Blogs. `toc: true` in front matter adds an "On this page" list (no post on live uses one). */ -}}
+{{ define "main" }}
+{{- $author := .Params.author | default "" -}}
+{{- /* The author's member page, matched on the member's name like the Gatsby author query (published members only). */ -}}
+{{- $member := false -}}
+{{- with $author }}{{ range first 1 (where (where site.RegularPages "Section" "members") "Params.name" .) }}{{ $member = . }}{{ end }}{{ end -}}
+<div class="blog-post container">
+  {{ with $member }}{{ partial "sections/blog/author.html" (dict "member" . "page" $) }}{{ end }}
+  <div class="blog-post__main">
+    {{ partial "sections/blog/post-header.html" (dict "page" . "member" $member) }}
+    <div class="blog-post__body{{ if .Params.toc }} blog-post__body--toc{{ end }}">
+      {{ if .Params.toc }}<aside class="blog-post__toc">{{ partial "toc.html" . }}</aside>{{ end }}
+      <div class="prose blog-post__content" data-island="lightbox">{{ partial "content.html" . }}</div>
+      {{- if strings.Contains .Content "<img" }}{{ partial "island.html" (dict "page" . "name" "lightbox") }}{{ end }}
+    </div>
+    {{ partial "sections/blog/signoff.html" (dict "author" $author "member" $member) }}
+    <div class="blog-post__footer">
+      <div class="blog-post__share-mobile">{{ partial "sections/blog/share.html" (dict "page" . "heading" "Share Post:" "copy" true "level" 2) }}</div>
+      <div class="blog-post__info">
+        {{- with .Params.tags }}
+        <div class="blog-post__tags">
+          <span>Tags:</span>
+          <div>{{ range . }}<a href="{{ printf "blog/tag/%s/" (partial "sections/blog/slugify.html" .) | partial "functions/rel.html" }}">{{ . }}</a>{{ end }}</div>
+        </div>
+        {{- end }}
+        {{ partial "sections/blog/cta-bottom.html" . }}
+      </div>
+    </div>
+    {{ partial "sections/blog/related.html" . }}
+  </div>
+</div>
+{{ end }}

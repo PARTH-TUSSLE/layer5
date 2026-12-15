@@ -1,0 +1,7 @@
+{{- /*
+  sections/events/register-form.html — the event registration form (src/components/CommonForm/events.js, form "event",
+  which posts to the community-call API). Fields: data/forms/event.yaml; posted by the form island, then the
+  thank-you box shows. Context: the event page.
+*/ -}}
+{{- $done := printf "<h2>Thank you for registering to %s!</h2>\n<p>You are now signed up for the %s workshop by Layer5. Please patiently await your acceptance. We'll send out additional information about the event soon.</p>\n%s" (htmlEscape .Title) (htmlEscape .Title) (partial "marketing-thanks.html" .) -}}
+{{- partial "form.html" (dict "page" . "form" "event" "prefix" "event-form" "class" "event-form" "title" "Register Today!" "title_tag" "h3" "title_class" "event-form__title" "button_class" "btn btn-secondary" "done" $done) -}}

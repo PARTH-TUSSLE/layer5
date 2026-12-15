@@ -1,0 +1,14 @@
+{{- /* Site bundle (P4-00): assets/js/site.js imports cookie consent, main.js, the signed-in header (P2-03) and content
+     behaviors (code-block copy, P2-05) into one deferred script, ≤ 5 KB gzip. Page-specific JS is an island
+     (partials/island.html → partials/islands.html) or a Phase 3 section script below. */}}
+{{ $site := resources.Get "js/site.js" | js.Build (dict "targetPath" "js/site.js" "minify" true "target" "es2019") | resources.Fingerprint }}
+<script src="{{ $site.RelPermalink }}" integrity="{{ $site.Data.Integrity }}" defer></script>
+{{- /* Phase 3 page scripts: assets/js/sections/<name>.js for the page's section, type and layout, plus front matter
+     `scripts: [...]`. Small vanilla JS only; heavy widgets are Phase 4 islands. */}}
+{{- $scriptNames := slice (cond .IsHome "home" .Section) .Type .Layout -}}
+{{- with .Params.scripts }}{{ $scriptNames = $scriptNames | append . }}{{ end -}}
+{{- range $scriptNames | uniq }}{{ with . }}{{ with resources.Get (printf "js/sections/%s.js" .) }}
+{{- $j := . | resources.Minify | resources.Fingerprint }}
+<script src="{{ $j.RelPermalink }}" integrity="{{ $j.Data.Integrity }}" defer></script>
+{{- end }}{{ end }}{{ end }}
+{{ partial "islands.html" . }}

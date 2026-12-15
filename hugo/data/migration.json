@@ -1,0 +1,70 @@
+{
+  "generated": "2026-12-04",
+  "source": "seed from the migration plan (estimates) and POC sample content",
+  "collections": [
+    {"name": "blog", "estimate": 121, "converted": 121, "owner": ""},
+    {"name": "integrations", "estimate": 382, "converted": 382, "owner": ""},
+    {"name": "members", "estimate": 289, "converted": 289, "owner": ""},
+    {"name": "handbook", "estimate": 17, "converted": 17, "owner": ""},
+    {"name": "events", "estimate": 56, "converted": 56, "owner": ""},
+    {"name": "news", "estimate": 43, "converted": 43, "owner": ""},
+    {"name": "programs", "estimate": 26, "converted": 26, "owner": ""},
+    {"name": "resources", "estimate": 50, "converted": 50, "owner": ""},
+    {"name": "service-mesh-books", "estimate": 4, "converted": 4, "owner": ""},
+    {"name": "workshops", "estimate": 8, "converted": 8, "owner": ""},
+    {"name": "sistent", "estimate": 138, "converted": 0, "owner": ""},
+    {"name": "kanvas-labs", "estimate": 9, "converted": 9, "owner": ""},
+    {"name": "service-mesh-workshops", "estimate": 14, "converted": 14, "owner": ""},
+    {"name": "use-cases", "estimate": 5, "converted": 5, "owner": ""},
+    {"name": "careers", "estimate": 7, "converted": 7, "owner": ""},
+    {"name": "learning-paths", "estimate": 61, "converted": 61, "owner": ""}
+  ],
+  "budget": [
+    {"metric": "Full site build", "gatsby": "12–22 min (CI)", "target": "< 6 s", "measured": ""},
+    {"metric": "Peak build memory", "gatsby": "8–16+ GB", "target": "< 250 MB", "measured": ""},
+    {"metric": "Dev server start", "gatsby": "45–90 s (lite)", "target": "< 800 ms", "measured": ""},
+    {"metric": "Lighthouse (perf / SEO / a11y)", "gatsby": "not recorded", "target": "95 / 100 / 100", "measured": ""}
+  ],
+  "lighthouse": {
+    "measured": "2026-12-05",
+    "method": "Lighthouse 13 via @lhci/cli 0.16.1, desktop preset, median of 3 runs. Gatsby: live https://layer5.io over the network; Hugo: local build served by lhci (hugo/lighthouserc.json). Budgets: performance >= 95, accessibility 100, best practices >= 95, SEO 100.",
+    "gatsby": {
+      "pages": {
+        "/": {"performance": 16, "accessibility": 92, "best-practices": 100, "seo": 100},
+        "/blog/ai/agentsmd-one-file-to-guide-them-all/": {"performance": 50, "accessibility": 92, "best-practices": 96, "seo": 92},
+        "/cloud-native-management/meshery/integrations/": {"performance": 21, "accessibility": 92, "best-practices": 100, "seo": 100},
+        "/projects/sistent/components/button/": {"performance": 45, "accessibility": 88, "best-practices": 96, "seo": 100},
+        "/pricing/": {"performance": 60, "accessibility": 85, "best-practices": 100, "seo": 92}
+      }
+    },
+    "hugo": {
+      "pages": {
+        "/": {"performance": 100, "accessibility": 97, "best-practices": 100, "seo": 92},
+        "/blog/ai/agentsmd-one-file-to-guide-them-all/": {"performance": 100, "accessibility": 95, "best-practices": 100, "seo": 85},
+        "/cloud-native-management/meshery/integrations/": {"performance": 96, "accessibility": 97, "best-practices": 100, "seo": 92},
+        "/projects/sistent/components/button/": {"performance": 67, "accessibility": 95, "best-practices": 100, "seo": 92},
+        "/pricing/": {"performance": 100, "accessibility": 94, "best-practices": 100, "seo": 92}
+      }
+    }
+  },
+  "shortcodes": [
+    {"name": "button", "jsx": "Button", "status": "done: style primary/secondary/default/ghost/outline/invert (partials/button.html)"},
+    {"name": "blockquote", "jsx": "Blockquote", "status": "done"},
+    {"name": "blockquote-alt", "jsx": "BlockquoteAlt", "status": "done"},
+    {"name": "inline-quotes", "jsx": "InlineQuotes", "status": "done"},
+    {"name": "callout", "jsx": "Callout", "status": "done: note/tip"},
+    {"name": "cta-fullwidth", "jsx": "CTA_FullWidth", "status": "done: image, secondary button, category (P2-05)"},
+    {"name": "playground-cta", "jsx": "PlaygroundCTA", "status": "done"},
+    {"name": "docker-extension-cta", "jsx": "DockerExtensionCTA", "status": "done"},
+    {"name": "meet-the-maintainer", "jsx": "MeetTheMaintainer", "status": "done"},
+    {"name": "fenced code", "jsx": "CodeBlock / Code", "status": "done: Night Owl highlighting + copy (P2-05)"},
+    {"name": "terminal", "jsx": "Terminal", "status": "done in POC"},
+    {"name": "accordion", "jsx": "Accordion", "status": "done in POC"},
+    {"name": "card", "jsx": "Card", "status": "done in POC"},
+    {"name": "topology", "jsx": "Cytoscape graph", "status": "island cytoscape: npm cytoscape + cose-bilkent (P4-05)"},
+    {"name": "calendar", "jsx": "FullCalendar", "status": "island calendar: npm FullCalendar + Google Calendar feed (P4-06)"},
+    {"name": "meshery-embed", "jsx": "meshery-design-embed", "status": "island meshery-embed: lazy-loads the design script when scrolled into view (P4-07)"},
+    {"name": "sistent-demo", "jsx": "Sistent docs demos", "status": "React island: one shared sistent/docs bundle on /projects/sistent/* (P4-08, docs/decisions/sistent.md)"}
+  ],
+  "source_sha": "9073392136d1a9803c0822aa3148d0a1c6907c00"
+}
