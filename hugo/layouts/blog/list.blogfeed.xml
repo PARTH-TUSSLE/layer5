@@ -1,5 +1,0 @@
-{{- /* /blog/feed.xml: gatsby-plugin-feed "FEED 4: Blog" (gatsby-config.js), the 20 newest published posts. Items:
-     partials/rss/item.html. Output format BlogFeed (hugo.yaml), enabled by content/blog/_index.md. */ -}}
-{{- partial "rss/channel-open.html" (dict "title" "Layer5 Blog" "self" "/blog/feed.xml") -}}
-{{- range first 20 (where site.RegularPages "Section" "blog").ByDate.Reverse }}{{ partial "rss/item.html" (dict "page" . "meshery" false) }}{{ end -}}
-</channel></rss>

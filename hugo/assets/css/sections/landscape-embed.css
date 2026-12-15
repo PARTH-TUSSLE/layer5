@@ -1,5 +1,0 @@
-/* /embed/ (layouts/page/landscape-embed.html) — Gatsby src/pages/embed.js renders a bare <main> with one
-   <MesheryDesignEmbed style={{ border: "1px solid #eee" }}>: a 30rem-tall box with the Meshery logo linking to the design
-   (bottom right). The meshery-embed shortcode and island (P4-07) render that box and badge: assets/css/islands/meshery-embed.css. */
-
-main:has(> .landscape-embed) { padding-block: 0; }

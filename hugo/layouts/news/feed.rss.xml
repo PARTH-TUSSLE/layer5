@@ -1,5 +1,0 @@
-{{- /* /news/feed.xml (content/news-feed.md): gatsby-plugin-feed "FEED 1: News" (gatsby-config.js), the 20 newest news
-     posts. Items: partials/rss/item.html. */ -}}
-{{- partial "rss/channel-open.html" (dict "title" "Layer5 News" "self" "/news/feed.xml") -}}
-{{- range first 20 (where site.RegularPages "Section" "news").ByDate.Reverse }}{{ partial "rss/item.html" (dict "page" . "meshery" false) }}{{ end -}}
-</channel></rss>
