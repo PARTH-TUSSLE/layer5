@@ -1,0 +1,32 @@
+{{- /* Handbook page: port of src/sections/Community/Handbook/handbook-single (HandbookTOC, HandbookPagination,
+     components/handbook-navigation/intra-page). Left nav: every handbook page sorted by title, like the Gatsby query
+     `sort: { frontmatter: { title: ASC } }`; the current page is highlighted. Below 751px the nav collapses behind a
+     checkbox toggle, so it opens and closes without JS. Right "on this page" list: front matter `contents`.
+     Styles: assets/css/sections/handbook.css (loaded by type). */ -}}
+{{ define "main" }}
+{{- $page := . -}}
+{{- $pages := (where site.RegularPages "Type" "handbook").ByTitle -}}
+<div class="hb-page">
+  <header class="hb-band"><h1>{{ .Title }}</h1></header>
+  <div class="hb-layout">
+    {{ partial "handbook/nav.html" (dict "page" $page "pages" $pages) }}
+    <div class="hb-main">
+      <div class="hb-container">
+        <div class="hb-content">
+          {{ partial "content.html" . }}
+        </div>
+        {{ partial "handbook/pagination.html" (dict "page" $page "pages" $pages) }}
+      </div>
+      {{- with .Params.contents }}
+      <nav class="hb-intra" aria-label="On this page" data-pagefind-ignore>
+        <ul>
+          {{- range . }}
+          <li><a href="{{ partial "functions/href.html" .link }}">{{ .text }}</a></li>
+          {{- end }}
+        </ul>
+      </nav>
+      {{- end }}
+    </div>
+  </div>
+</div>
+{{ end }}

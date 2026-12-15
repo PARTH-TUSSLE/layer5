@@ -1,0 +1,36 @@
+{{- /* sections/home/banner.html — the home hero (Gatsby: src/sections/Home/Banner → Banner-4, the first of the four
+       rotating banners and the one a first visit sees). The video renders its poster with a link to YouTube; the video
+       island swaps in the player on click. The other three heroes are in banners-alt.html (rotation script below). */ -}}
+{{- $play := resources.Get "images/home/play-button.webp" -}}
+{{- $poster := resources.Get "images/home/banner/poster.webp" -}}
+{{- /* home-banner rotation (Gatsby html.js + sections/Home/Banner): sessionStorage "banner" picks the hero (1 = this one,
+     2–4 = partials/sections/home/banners-alt.html) before any of them renders, then advances for the next visit. */}}
+<script>(function(){try{var s=sessionStorage,v=s.getItem("banner"),n=+v||1;if(n<1||n>4)n=1;document.documentElement.setAttribute("data-home-banner",n);s.setItem("banner",v===null?2:n%4+1)}catch(e){}})();</script>
+<section class="home-banner" data-island="home-banner">
+  <div class="home-banner__bg">
+    <div class="home-banner__content">
+      <div class="g-row home-banner__row">
+        <div class="g-col g-col--sm-4 g-col--lg-6 home-banner__title-wrapper home-banner__text-col">
+          <div class="g-container">
+            <div class="g-title g-title--left home-banner__title">
+              <h1>Kubernetes is better with friends</h1>
+              <h2>Collaborate to innovate</h2>
+            </div>
+            <span class="home-banner__buttons">
+              {{- partial "sections/home/vintage.html" (dict "content" (printf `<a class="g-btn g-btn--primary home-banner__btn home-banner__btn--one" href="%s">%sLearn about Kanvas</a><a class="g-btn g-btn--secondary home-banner__btn home-banner__btn--two" href="https://kanvas.new/" target="_blank" rel="noreferrer">%sOpen in Playground</a>` ("cloud-native-management/kanvas" | partial "functions/rel.html") (partial "sections/home/icon.html" "map-marked") (partial "sections/home/icon.html" "arrow-up-right") | partial "content.html")) -}}
+            </span>
+          </div>
+        </div>
+        <div class="g-col g-col--sm-4 g-col--lg-6 home-banner__title-wrapper home-banner__video-col">
+          <a class="home-banner__video g-video" href="https://youtu.be/034nVaQUyME" target="_blank" rel="noopener noreferrer" data-island="video" data-video-id="034nVaQUyME" aria-label="Play video: Meshery infrastructure as diagram">
+            {{- partial "image.html" (dict "src" "home/banner/meshery-infrastructure-as-diagram.webp" "alt" "Kanvas collaborative design canvas" "class" "home-banner__thumb" "eager" true "sizes" "(min-width: 768px) 45vw, 100vw") -}}
+            <img class="g-video__play" src="{{ $play.RelPermalink }}" alt="" aria-hidden="true" width="64" height="64">
+          </a>
+          {{- partial "island.html" (dict "page" . "name" "video") }}
+        </div>
+      </div>
+    </div>
+    <img class="home-banner__poster" src="{{ $poster.RelPermalink }}" alt="" aria-hidden="true" loading="eager">
+  </div>
+</section>
+{{ partial "sections/home/banners-alt.html" . }}

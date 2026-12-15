@@ -1,0 +1,29 @@
+{{- /* /community/calendar/ — static shell of src/sections/Community/Calendar (index.js, calendar.style.js). The month grid is
+     the {{< calendar >}} shortcode in the page content (island "calendar": FullCalendar + the Google Calendar feed,
+     config in hugo.yaml params.calendar). Meetings: data/community/calendar.yaml. */ -}}
+{{ define "main" }}
+{{- $d := hugo.Data.community.calendar -}}
+<div class="cm-page cm-cal">
+  <header class="l5-page-header cm-cal__header">
+    <h1>{{ $d.heading }}</h1>
+    <p class="cm-cal__subtitle">{{ $d.subtitle }}</p>
+  </header>
+  <div class="container">
+    <div class="cm-cal__wrapper">
+      {{- /* The "Add To Your Calendar" button is in the calendar's toolbar (params.calendar.add_url), as on live. */}}
+      <div class="cm-cal__grid" data-island="calendar">{{ partial "content.html" . }}</div>
+    </div>
+  </div>
+  {{ partial "sections/community/meetings-table.html" (dict "rows" (where $d.meetings "archived" "!=" true) "header" true) }}
+  {{- with where $d.meetings "archived" true }}
+  <div class="cm-cal__archived">
+    <h2>Archived Meetings</h2>
+    <p>These meeting series have concluded and are no longer active.</p>
+    {{ partial "sections/community/meetings-table.html" (dict "rows" . "header" false) }}
+  </div>
+  {{- end }}
+  <div class="container">
+    {{ partial "sections/community/newcomers-callout.html" (dict "d" $d.newcomers) }}
+  </div>
+</div>
+{{ end }}

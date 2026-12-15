@@ -1,0 +1,15 @@
+{{- /* The home page (Gatsby: src/pages/index.js). Each section is a partial named after its Gatsby section in
+       layouts/partials/sections/home/; styles in assets/css/sections/home-base.css + home.css, behavior in
+       assets/js/sections/home-base.js + home.js. SEO front matter: content/_index.md. */ -}}
+{{ define "main" }}
+<div class="g-page home">
+  {{ partial "sections/home/banner.html" . }}
+  {{ partial "sections/home/features.html" . }}
+  {{ partial "sections/home/partners.html" . }}
+  {{ partial "sections/home/cloud-native-management.html" . }}
+  {{ partial "sections/home/integrations.html" . }}
+  {{ partial "sections/home/case-study-banner.html" . }}
+  {{ partial "sections/home/subscribe.html" (dict "msg" "Layer5") }}
+  {{ partial "sections/home/corner-popup.html" . }}
+</div>
+{{ end }}

@@ -1,0 +1,4 @@
+{{- /* /blog/ — src/pages/blog/index.js (BlogGrid): every published post, newest first, with the grid/list switch. */ -}}
+{{ define "main" }}
+{{ partial "sections/blog/list-page.html" (dict "page" . "pages" (where site.RegularPages "Section" "blog").ByDate.Reverse "heading" "Blog" "view" "grid" "toggle" true) }}
+{{ end }}

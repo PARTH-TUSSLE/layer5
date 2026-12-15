@@ -1,0 +1,50 @@
+{{- /* sections/meshery/how-meshery-works-specs.html — Gatsby src/sections/Meshery/How-meshery-works/specs (+ data-card.js,
+       reusecore/VintageBox). The data card's numbers count up when in view (island "data-widget", react-countup duration 3);
+       "Performance tests run" is live: last known value from data/cloud/live.yaml, refreshed from params.cloud.performance_total. */ -}}
+{{- partial "island.html" (dict "page" . "name" "data-widget") -}}
+{{- $runs := hugo.Data.cloud.live.performance_total -}}
+{{- $logo := resources.Get "images/meshery/icon-only/meshery-logo.svg" -}}
+{{- $vintage := resources.Get "images/meshery/how-it-works/vintage-2.svg" -}}
+<div class="mshr-specs" style="--mshr-specs-logo: url('{{ $logo.RelPermalink }}'); --mshr-vintage: url('{{ $vintage.RelPermalink }}')">
+  <div class="mshr-specs__plane">
+    <div class="cnm-container">
+      <div class="cnm-row cnm-row--vcenter">
+        <div class="cnm-col cnm-col--xs-12 cnm-col--md-6 cnm-col--lg-6 mshr-specs__text">
+          <h2>Meshery is the cloud native management plane</h2>
+          <p>Adopt and operate cloud native infrastructure with confidence using Meshery's intuitive management features</p>
+        </div>
+        <div class="cnm-col cnm-col--xs-12 cnm-col--md-6 cnm-col--lg-6 mshr-specs__card">
+          <div class="mshr-data-card" data-island="data-widget">
+            <div class="cnm-row cnm-row--vcenter">
+              <div class="cnm-col cnm-col--sm-6 cnm-col--lg-6 mshr-data-card__col-1">
+                <ul>
+                  <li>{{ partial "image.html" (dict "src" "meshery/how-it-works/lifecycle-icon.svg" "decorative" true) }}<h3>Lifecycle</h3></li>
+                  <li>{{ partial "image.html" (dict "src" "meshery/how-it-works/configuration-icon.svg" "decorative" true) }}<h3>Configuration</h3></li>
+                  <li>{{ partial "image.html" (dict "src" "meshery/how-it-works/performance-icon.svg" "decorative" true) }}<h3>Performance</h3></li>
+                </ul>
+              </div>
+              <div class="cnm-col cnm-col--sm-6 cnm-col--lg-6 mshr-data-card__col-2">
+                <ul>
+                  <li><p class="mshr-data-card__num" data-count="10000" data-count-sep="," data-count-suffix="+" data-count-duration="3">10,000+</p><p>Users</p></li>
+                  <li><p class="mshr-data-card__num" data-count="{{ $runs }}" data-count-sep="," data-count-duration="3" data-count-src="{{ site.Params.cloud.performance_total }}" data-count-timeout="{{ site.Params.cloud.timeout_ms }}">{{ lang.FormatNumberCustom 0 $runs }}</p><p>Performance tests run</p></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="cnm-container">
+    <div class="mshr-specs__find">
+      {{- /* Gatsby also renders green/yellow bubble images here at z-index -1, hidden under the page background; omitted. */}}
+      <div class="mshr-specs__content">
+        <h2>Assess the Performance and Manage your cloud native infrastructure</h2>
+        <p>Ensuring optimal functionality and seamless operations is crucial for all infrastructure.</p>
+        <div class="mshr-vintage">
+          <a class="cnm-btn cnm-btn--primary" href="{{ partial "functions/href.html" "/cloud-native-management/meshery/getting-started" }}">Install Meshery</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

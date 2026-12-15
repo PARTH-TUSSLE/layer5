@@ -1,0 +1,25 @@
+{{- /* sections/home/partners.html — "Engaging and collaborating with" (Gatsby: src/sections/Home/Partners-home).
+       Data: data/home/partners.yaml. Gatsby runs a react-slick carousel (initialSlide 1, centerMode, variableWidth,
+       autoplaySpeed 1500) at 1401px and above, and "unslick"s it to a static wrapped grid below; this renders its static
+       first state (one row, starting at the second logo like initialSlide: 1, by CSS order until the carousel island
+       moves the first logo to the end). The island autoplays it (1.5 s, infinite) at 1401px and above. */ -}}
+{{- partial "island.html" (dict "page" . "name" "carousel") -}}
+<section class="home-partners" data-carousel="scroll" data-carousel-media="(min-width: 1401px)" data-carousel-loop data-carousel-start="1" data-carousel-autoplay="1500" data-carousel-label="Engaging and collaborating with">
+  <div class="g-container">
+    <div class="g-row">
+      <div class="g-title g-title--left home-partners__title">
+        <h2>ENGAGING AND COLLABORATING WITH</h2>
+      </div>
+    </div>
+  </div>
+  <div class="home-partners__slider" data-island="partners-slider" data-carousel-track>
+    {{- range hugo.Data.home.partners }}
+    {{- $logo := partial "image.html" (dict "src" .image "alt" .name "class" "home-partners__img") }}
+    {{- if .url }}
+    <a class="home-partners__card" href="{{ .url | partial "functions/rel.html" }}"><div class="home-partners__inner">{{ $logo }}</div></a>
+    {{- else }}
+    <div class="home-partners__card"><div class="home-partners__inner">{{ $logo }}</div></div>
+    {{- end }}
+    {{- end }}
+  </div>
+</section>
