@@ -165,3 +165,5 @@ output into a table on the job summary (wall time, peak RSS, pages). Run the wor
 **Deploy notes:** `.github/workflows/build-and-deploy-site.yml` deploys with
 `clean: true`; `pr-preview`, `hugo-preview` and `.well-known` are excluded from
 cleaning and must stay excluded.
+
+<!-- fork CI check -->
