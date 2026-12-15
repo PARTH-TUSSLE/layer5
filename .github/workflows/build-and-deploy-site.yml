@@ -28,10 +28,13 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Build Gatsby site
+      - name: Build Gatsby site (fork dry-run)
+        env:
+          GATSBY_SITE_URL: https://parth-tussle.github.io
+          PATH_PREFIX: layer5
         run: |
-          npm run build
-          echo "layer5.io" > public/CNAME
+          npx gatsby build --prefix-paths
+          rm -f public/CNAME
           touch public/.nojekyll
 
       - name: Deploy to GitHub Pages
@@ -44,4 +47,4 @@ jobs:
             pr-preview
             hugo-preview
             .well-known
-          force: false
+          force: true
