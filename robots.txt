@@ -1,5 +1,6 @@
 User-agent: *
 Allow: /
 Disallow: /pr-preview/
-Sitemap: https://layer5.io/sitemap-index.xml
-Host: https://layer5.io
+Disallow: /hugo-preview/
+Sitemap: https://parth-tussle.github.io/layer5/sitemap-index.xml
+Host: https://parth-tussle.github.io
